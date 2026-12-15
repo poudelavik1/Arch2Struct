@@ -1,9 +1,11 @@
 # Arch2Struct
 
-Arch2Struct v1 turns 2D DXF plans and elevations into an editable ETABS model of a reinforced-concrete moment frame on a rectangular grid. This repository currently contains the Phase 0 setup.
+Arch2Struct v1 targets conversion of 2D DXF plans and elevations into an editable ETABS model of a reinforced-concrete moment frame on a rectangular grid. Phase 1 defines the intermediate JSON model, validates its geometry and connectivity, and provides a 3D preview.
 
 - [v1 scope and acceptance criteria](docs/v1-scope.md)
 - [Drawing reference collection](data/README.md)
+- [Intermediate model contract](docs/intermediate-model.md)
+- [JSON Schema](arch2struct/model.schema.json)
 
 ## Windows setup
 
@@ -17,5 +19,14 @@ python -m venv .venv
 ```
 
 ETABS automation requires a licensed local installation with the CSI COM API registered. The ETABS installation includes `CSI API ETABS v1.chm`. See the [CSI developer reference](https://www.csiamerica.com/developer).
+
+## Validate and preview a model
+
+```powershell
+.\.venv\Scripts\python.exe -m arch2struct validate examples/two-storey-frame.json
+.\.venv\Scripts\python.exe -m arch2struct preview examples/two-storey-frame.json --output output/two-storey-frame.png
+```
+
+Omit `--output` to open a rotatable Matplotlib window. Preview validates the model before drawing it. Both commands return a nonzero exit code for invalid input and print the errors to standard error. From Python, use `arch2struct.model.load_model(path)` for a JSON file or `validate_model(model)` for an in-memory document. These commands run without launching ETABS.
 
 The Git remote is [poudelavik1/Arch2Struct](https://github.com/poudelavik1/Arch2Struct). Keep source changes there and store original project drawings in the ignored `data/raw/` directory.

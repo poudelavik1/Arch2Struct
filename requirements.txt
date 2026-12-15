@@ -2,3 +2,5 @@ ezdxf==1.4.5
 shapely==2.2.0
 numpy==2.5.5
 comtypes==1.5.0
+jsonschema==4.26.0
+matplotlib==3.11.2

@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "units": "m",
+  "grids": {
+    "x": [{"id": "A", "coordinate": 0}, {"id": "B", "coordinate": 5}, {"id": "C", "coordinate": 9}],
+    "y": [{"id": "1", "coordinate": 0}, {"id": "2", "coordinate": 4.5}]
+  },
+  "levels": [
+    {"id": "Base", "elevation": 0},
+    {"id": "L1", "elevation": 3.4},
+    {"id": "Roof", "elevation": 6.5}
+  ],
+  "nodes": [
+    {"id": "N01", "x": 0, "y": 0, "level_id": "Base"},
+    {"id": "N02", "x": 5, "y": 0, "level_id": "Base"},
+    {"id": "N03", "x": 9, "y": 0, "level_id": "Base"},
+    {"id": "N04", "x": 0, "y": 4.5, "level_id": "Base"},
+    {"id": "N05", "x": 5, "y": 4.5, "level_id": "Base"},
+    {"id": "N06", "x": 9, "y": 4.5, "level_id": "Base"},
+    {"id": "N11", "x": 0, "y": 0, "level_id": "L1"},
+    {"id": "N12", "x": 5, "y": 0, "level_id": "L1"},
+    {"id": "N13", "x": 9, "y": 0, "level_id": "L1"},
+    {"id": "N14", "x": 0, "y": 4.5, "level_id": "L1"},
+    {"id": "N15", "x": 5, "y": 4.5, "level_id": "L1"},
+    {"id": "N16", "x": 9, "y": 4.5, "level_id": "L1"},
+    {"id": "N21", "x": 0, "y": 0, "level_id": "Roof"},
+    {"id": "N22", "x": 5, "y": 0, "level_id": "Roof"},
+    {"id": "N23", "x": 9, "y": 0, "level_id": "Roof"},
+    {"id": "N24", "x": 0, "y": 4.5, "level_id": "Roof"},
+    {"id": "N25", "x": 5, "y": 4.5, "level_id": "Roof"},
+    {"id": "N26", "x": 9, "y": 4.5, "level_id": "Roof"}
+  ],
+  "columns": [
+    {"id": "C01", "node_ids": ["N01", "N11"], "section_id": "C400"},
+    {"id": "C02", "node_ids": ["N02", "N12"], "section_id": "C400"},
+    {"id": "C03", "node_ids": ["N03", "N13"], "section_id": "C400"},
+    {"id": "C04", "node_ids": ["N04", "N14"], "section_id": "C400"},
+    {"id": "C05", "node_ids": ["N05", "N15"], "section_id": "C400"},
+    {"id": "C06", "node_ids": ["N06", "N16"], "section_id": "C400"},
+    {"id": "C11", "node_ids": ["N11", "N21"], "section_id": "C400"},
+    {"id": "C12", "node_ids": ["N12", "N22"], "section_id": "C400"},
+    {"id": "C13", "node_ids": ["N13", "N23"], "section_id": "C400"},
+    {"id": "C14", "node_ids": ["N14", "N24"], "section_id": "C400"},
+    {"id": "C15", "node_ids": ["N15", "N25"], "section_id": "C400"},
+    {"id": "C16", "node_ids": ["N16", "N26"], "section_id": "C400"}
+  ],
+  "beams": [
+    {"id": "B11", "node_ids": ["N11", "N12"], "section_id": "B300x500"},
+    {"id": "B12", "node_ids": ["N12", "N13"], "section_id": "B300x500"},
+    {"id": "B13", "node_ids": ["N14", "N15"], "section_id": "B300x500"},
+    {"id": "B14", "node_ids": ["N15", "N16"], "section_id": "B300x500"},
+    {"id": "B15", "node_ids": ["N11", "N14"], "section_id": "B300x500"},
+    {"id": "B16", "node_ids": ["N12", "N15"], "section_id": "B300x500"},
+    {"id": "B17", "node_ids": ["N13", "N16"], "section_id": "B300x500"},
+    {"id": "B21", "node_ids": ["N21", "N22"], "section_id": "B300x500"},
+    {"id": "B22", "node_ids": ["N22", "N23"], "section_id": "B300x500"},
+    {"id": "B23", "node_ids": ["N24", "N25"], "section_id": "B300x500"},
+    {"id": "B24", "node_ids": ["N25", "N26"], "section_id": "B300x500"},
+    {"id": "B25", "node_ids": ["N21", "N24"], "section_id": "B300x500"},
+    {"id": "B26", "node_ids": ["N22", "N25"], "section_id": "B300x500"},
+    {"id": "B27", "node_ids": ["N23", "N26"], "section_id": "B300x500"}
+  ],
+  "slabs": [
+    {"id": "S11", "node_ids": ["N11", "N12", "N15", "N14"], "section_id": "S150"},
+    {"id": "S12", "node_ids": ["N12", "N13", "N16", "N15"], "section_id": "S150"},
+    {"id": "S21", "node_ids": ["N22", "N23", "N26", "N25"], "section_id": "S150"}
+  ],
+  "sections": [
+    {"id": "C400", "kind": "rectangular", "material": "C30", "width": 0.4, "depth": 0.4},
+    {"id": "B300x500", "kind": "rectangular", "material": "C30", "width": 0.3, "depth": 0.5},
+    {"id": "S150", "kind": "slab", "material": "C30", "thickness": 0.15}
+  ]
+}
