@@ -10,7 +10,7 @@ The [JSON Schema](../arch2struct/model.schema.json) defines the interchange form
 | `nodes` | Each joint has an ID, X and Y coordinates, and a `level_id`. Its level supplies Z. Use one shared node ID wherever elements are intended to meet. |
 | `columns`, `beams` | Each frame member has an ID, an ordered I/J pair in `node_ids`, and a `section_id`. An optional `rotation_deg` gives roll about the I-to-J axis from CSI's default local orientation. Omitting roll means zero. |
 | `slabs` | Each slab has an ID, a perimeter `node_ids` list and a `section_id`. Supply an ordered exterior ring on a single level and omit the repeated closing vertex. Either winding works. The schema represents horizontal slabs without openings for preview. Slab export remains outside the Phase 0 ETABS scope. |
-| `sections` | Reusable section definitions carry an ID, a `kind` and the project’s confirmed concrete `material` name. Rectangular frame sections use `width` (CSI t3) and `depth` (CSI t2). Slab sections use `thickness`. |
+| `sections` | Reusable section definitions carry an ID, a `kind` and the project’s confirmed concrete `material` name. Rectangular frame sections use `width` (CSI t2, measured along local axis 3) and `depth` (CSI t3, measured along local axis 2). Slab sections use `thickness`. |
 
 IDs are case-sensitive. They are unique within each collection, with separate grid ID namespaces for X and Y. Arrays can be in any order except for frame endpoints and slab perimeters. Sections and nodes can be shared across elements. Producers may leave element collections empty while assembling a model.
 

@@ -1,11 +1,12 @@
 # Arch2Struct
 
-Arch2Struct v1 targets conversion of 2D DXF plans and elevations into an editable ETABS model of a reinforced-concrete moment frame on a rectangular grid. Phase 1 defines the intermediate JSON model, validates its geometry and connectivity, and provides a 3D preview.
+Arch2Struct converts a reviewed typical DXF plan and its elevation into an editable ETABS model of a reinforced-concrete moment frame on a rectangular grid.
 
 - [v1 scope and acceptance criteria](docs/v1-scope.md)
 - [Drawing reference collection](data/README.md)
 - [Intermediate model contract](docs/intermediate-model.md)
 - [JSON Schema](arch2struct/model.schema.json)
+- [DXF detection, review and native export](docs/dxf-review.md)
 
 ## Windows setup
 
@@ -19,6 +20,14 @@ python -m venv .venv
 ```
 
 ETABS automation requires a licensed local installation with the CSI COM API registered. The ETABS installation includes `CSI API ETABS v1.chm`. See the [CSI developer reference](https://www.csiamerica.com/developer).
+
+## Review a DXF drawing set
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run review_app.py --server.address 127.0.0.1
+```
+
+Upload a typical floor plan and its elevation. Review the candidate grids, columns, beams and levels, confirm frame and material assignments, and generate a native `.edb` or intermediate JSON. For a worked example, generate the [synthetic DXF pair](docs/dxf-review.md#try-the-demo).
 
 ## Validate and preview a model
 

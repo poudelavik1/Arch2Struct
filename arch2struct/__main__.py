@@ -4,26 +4,36 @@ import argparse
 import sys
 from pathlib import Path
 
+from .etabs import EtabsExportError, export_etabs
 from .model import load_model
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Validate or preview an Arch2Struct intermediate model.")
+    parser = argparse.ArgumentParser(description="Validate, preview or export an Arch2Struct intermediate model.")
     commands = parser.add_subparsers(dest="command", required=True)
     validate = commands.add_parser("validate", help="Check a model against the schema and geometry rules.")
     validate.add_argument("model", type=Path)
     preview = commands.add_parser("preview", help="Open a 3D preview or save it as an image.")
     preview.add_argument("model", type=Path)
     preview.add_argument("-o", "--output", type=Path, help="Save the preview instead of opening a window.")
+    export = commands.add_parser("export-etabs", help="Create a new native ETABS 21 frame model.")
+    export.add_argument("model", type=Path)
+    export.add_argument("output", type=Path)
+    export.add_argument("--catalog-material", nargs=4, action="append", default=[],
+                        metavar=("NAME", "REGION", "STANDARD", "GRADE"))
     args = parser.parse_args(argv)
 
     try:
         model = load_model(args.model)
         if args.command == "validate":
             print(f"Valid model: {args.model}")
-        else:
+        elif args.command == "preview":
             _preview(model, args.model, args.output)
-    except (OSError, ValueError, RecursionError) as error:
+        else:
+            catalog = {name: details for name, *details in args.catalog_material}
+            output = export_etabs(model, args.output, catalog_materials=catalog)
+            print(f"Saved ETABS model: {output}")
+    except (OSError, ValueError, RecursionError, EtabsExportError) as error:
         print(error, file=sys.stderr)
         return 1
     return 0
