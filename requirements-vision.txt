@@ -1,0 +1,6 @@
+# Optional local PDF/image recognition add-ons. Install after requirements.txt.
+Pillow>=10.0
+PyMuPDF>=1.24
+opencv-python-headless>=4.9
+ultralytics>=8.3
+paddleocr>=2.7

@@ -1,0 +1,10 @@
+# Copy and edit this file for a local Ultralytics detection dataset.
+path: C:/path/to/arch2struct-dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: column
+  1: grid_bubble
+  2: level_mark

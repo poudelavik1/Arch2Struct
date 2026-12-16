@@ -19,6 +19,7 @@ from arch2struct.dxf import UNIT_FACTORS, layer_names, read_drawing
 from arch2struct.elevation import Level, match_elevation, read_elevation
 from arch2struct.frame import build_frame_model
 from arch2struct.plan import Column, GridLine, Span, read_plan
+from arch2struct.vision import SUPPORTED_SUFFIXES, read_raster
 
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
@@ -51,27 +52,54 @@ def _view_options(side):
     scale_mode = st.selectbox(f"{side} coordinates", ["Full-size model space", "Paper size from title scale", "Manual paper scale"])
     scale = st.number_input(f"{side} manual scale denominator", min_value=0.001, value=100.0,
                             help="Used when the coordinate option is Manual paper scale.")
+    pixels_per_metre = st.number_input(
+        f"{side} raster calibration (pixels per metre)", min_value=0.001, value=100.0,
+        help="Required for PDF/image inputs. Calibrate from a known printed dimension; the detector never infers physical scale.",
+    )
+    page = st.number_input(f"{side} PDF page", min_value=1, value=1, step=1)
+    dpi = st.number_input(f"{side} PDF render DPI", min_value=36, max_value=600, value=180, step=12)
+    use_ocr = st.checkbox(f"{side} local PaddleOCR", value=True)
     return dict(unit=None if unit == "Automatic" else unit, crop=crop,
                 paper_scale=scale if scale_mode == "Manual paper scale" else None,
-                use_title_scale=scale_mode == "Paper size from title scale")
+                use_title_scale=scale_mode == "Paper size from title scale",
+                pixels_per_metre=pixels_per_metre, page=int(page), dpi=int(dpi), use_ocr=use_ocr)
+
+
+def _read_view(path, filename, options, *, view, layers, sizes, annotation_unit):
+    suffix = Path(filename).suffix.casefold()
+    if suffix == ".dxf":
+        drawing = read_drawing(path, **{**options, "crop": _crop(options["crop"])})
+    elif suffix in SUPPORTED_SUFFIXES:
+        drawing = read_raster(
+            path, pixels_per_metre=options["pixels_per_metre"], page=options["page"], dpi=options["dpi"],
+            weights=os.environ.get("ARCH2STRUCT_YOLO_WEIGHTS"), view=view,
+            minimum_line_m=sizes["min_grid_length"], crop=_crop(options["crop"]), use_ocr=options["use_ocr"],
+        )
+    else:
+        raise ValueError(f"Unsupported drawing type {suffix!r}.")
+    if view == "plan":
+        return read_plan(
+            drawing, **{name: layers[name] for name in ("grid_layers", "column_layers", "beam_layers", "wall_layers")},
+            **sizes,
+        ), drawing.unit_note
+    return read_elevation(
+        drawing, grid_layers=layers["elevation_grid_layers"], level_layers=layers["level_layers"],
+        annotation_unit=annotation_unit, min_grid_length=sizes["min_grid_length"],
+    ), drawing.unit_note
 
 
 def _detect(plan_file, elevation_file, plan_options, elevation_options, layers, sizes, annotation_unit):
     with TemporaryDirectory(prefix="arch2struct-dxf-") as folder:
-        paths = [Path(folder) / name for name in ("plan.dxf", "elevation.dxf")]
-        for path, file in zip(paths, (plan_file, elevation_file)):
+        files = (plan_file, elevation_file)
+        paths = [Path(folder) / (name + Path(file.name).suffix.casefold())
+                 for name, file in zip(("plan", "elevation"), files)]
+        for path, file in zip(paths, files):
             path.write_bytes(file.getvalue())
-        plan_drawing = read_drawing(paths[0], **{**plan_options, "crop": _crop(plan_options["crop"])})
-        elevation_drawing = read_drawing(paths[1], **{**elevation_options, "crop": _crop(elevation_options["crop"])})
-        plan = read_plan(
-            plan_drawing, **{name: layers[name] for name in ("grid_layers", "column_layers", "beam_layers", "wall_layers")},
-            **sizes,
-        )
-        elevation = read_elevation(
-            elevation_drawing, grid_layers=layers["elevation_grid_layers"], level_layers=layers["level_layers"],
-            annotation_unit=annotation_unit, min_grid_length=sizes["min_grid_length"],
-        )
-    return plan, elevation, plan_drawing.unit_note, elevation_drawing.unit_note
+        plan, plan_units = _read_view(paths[0], plan_file.name, plan_options, view="plan", layers=layers,
+                                      sizes=sizes, annotation_unit=annotation_unit)
+        elevation, elevation_units = _read_view(paths[1], elevation_file.name, elevation_options, view="elevation",
+                                                layers=layers, sizes=sizes, annotation_unit=annotation_unit)
+    return plan, elevation, plan_units, elevation_units
 
 
 def _source_panel():
@@ -79,9 +107,10 @@ def _source_panel():
         with st.form("detection", border=False):
             left, right = st.columns(2)
             with left:
-                plan_file = st.file_uploader("Typical floor plan DXF", type=["dxf"])
+                extensions = [item.lstrip(".") for item in sorted(SUPPORTED_SUFFIXES)]
+                plan_file = st.file_uploader("Typical floor plan DXF, PDF or image", type=extensions)
             with right:
-                elevation_file = st.file_uploader("Elevation DXF", type=["dxf"],
+                elevation_file = st.file_uploader("Elevation DXF, PDF or image", type=extensions,
                                                  help="Leave blank when the elevation is in the plan file. Set separate crops below.")
             with st.expander("Units, crops and layers"):
                 left, right = st.columns(2)
@@ -96,7 +125,7 @@ def _source_panel():
                     layers["elevation_grid_layers"] = layer_names(st.text_input("Elevation grid layer names"))
                     layers["level_layers"] = layer_names(st.text_input("Elevation level text layers"))
                     annotation_unit = st.selectbox("Unit of level numbers without a suffix", list(UNIT_FACTORS), index=2)
-                st.caption("Use comma-separated exact layer names. Blank fields use common layer names. Crop values are in DXF coordinates.")
+                st.caption("Raster inputs need a trained YOLO model at ARCH2STRUCT_YOLO_WEIGHTS and a pixels-per-metre calibration. PDF pages render locally; OCR and object detection use optional local dependencies. Raster crops use pixel bounds; DXF crops use drawing coordinates.")
                 first, second, third, fourth = st.columns(4)
                 sizes = {
                     "min_grid_length": first.number_input("Minimum grid length (m)", min_value=0.1, value=2.0),
@@ -113,8 +142,8 @@ def _source_panel():
             try:
                 with st.spinner("Reading drawing geometry…"):
                     result = _detect(plan_file, elevation_file, plan_options, elevation_options, layers, sizes, annotation_unit)
-            except (ValueError, OSError, ezdxf.DXFError, RecursionError) as error:
-                st.error(f"Could not read the DXFs. {error}")
+            except Exception as error:
+                st.error(f"Could not read the drawing inputs. {error}")
                 return
             st.session_state.pop("validated", None)
             st.session_state.pop("edb", None)

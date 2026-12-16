@@ -7,6 +7,7 @@ Arch2Struct converts a reviewed typical DXF plan and its elevation into an edita
 - [Intermediate model contract](docs/intermediate-model.md)
 - [JSON Schema](arch2struct/model.schema.json)
 - [DXF detection, review and native export](docs/dxf-review.md)
+- [PDF/image recognition and local training data](data/vision/README.md)
 
 ## Windows setup
 
@@ -28,6 +29,8 @@ ETABS automation requires a licensed local installation with the CSI COM API reg
 ```
 
 Upload a typical floor plan and its elevation. Review the candidate grids, columns, beams and levels, confirm frame and material assignments, and generate a native `.edb` or intermediate JSON. For a worked example, generate the [synthetic DXF pair](docs/dxf-review.md#try-the-demo).
+
+PDF, PNG, JPEG, TIFF and BMP views use the optional local recognition stack in [Phase 6](data/vision/README.md). Raster views require a locally trained YOLO checkpoint (`ARCH2STRUCT_YOLO_WEIGHTS`) and a reviewed pixels-per-metre calibration. DXF remains available without the vision extras.
 
 ## Validate and preview a model
 
